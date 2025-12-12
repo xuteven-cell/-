@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>乘法口诀记忆小游戏</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="safe-top"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">×</div>
+        <div>
+          <div class="title">乘法口诀记忆</div>
+          <div class="subtitle" id="subtitle">练习更稳，速度更快</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="openSettings" aria-label="打开设置">
+        <span class="icon" aria-hidden="true">⚙</span>
+      </button>
+    </header>
+
+    <main class="container">
+      <section class="card" id="gameCard" aria-live="polite">
+        <div class="row space">
+          <div class="mode-tabs" role="tablist" aria-label="模式">
+            <button class="tab" role="tab" id="tabPractice" aria-controls="panelPractice" aria-selected="true">练习</button>
+            <button class="tab" role="tab" id="tabTimed" aria-controls="panelTimed" aria-selected="false">计时</button>
+            <button class="tab" role="tab" id="tabWrong" aria-controls="panelWrong" aria-selected="false">错题</button>
+          </div>
+          <div class="pill" id="statsPill">连对 0 · 正确率 0%</div>
+        </div>
+
+        <div class="panel" id="panelPractice" role="tabpanel" aria-labelledby="tabPractice">
+          <div class="question" id="question">—</div>
+          <div class="answer">
+            <input
+              id="answerInput"
+              inputmode="numeric"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="输入答案"
+              aria-label="答案输入"
+            />
+            <button class="primary" id="submitBtn">提交</button>
+          </div>
+
+          <div class="feedback" id="feedback" role="status"></div>
+
+          <div class="kbd" id="keypad" aria-label="数字键盘">
+            <!-- populated by JS -->
+          </div>
+
+          <div class="row space">
+            <button class="ghost" id="skipBtn">跳过</button>
+            <button class="ghost" id="revealBtn">提示/显示</button>
+            <button class="ghost" id="newBtn">下一题</button>
+          </div>
+        </div>
+
+        <div class="panel hidden" id="panelTimed" role="tabpanel" aria-labelledby="tabTimed">
+          <div class="row space">
+            <div class="big-metric">
+              <div class="metric-label">剩余时间</div>
+              <div class="metric-value" id="timeLeft">60</div>
+            </div>
+            <div class="big-metric">
+              <div class="metric-label">本轮得分</div>
+              <div class="metric-value" id="roundScore">0</div>
+            </div>
+          </div>
+
+          <div class="question" id="timedQuestion">—</div>
+          <div class="answer">
+            <input
+              id="timedAnswerInput"
+              inputmode="numeric"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="输入答案"
+              aria-label="计时答案输入"
+            />
+            <button class="primary" id="timedSubmitBtn">提交</button>
+          </div>
+
+          <div class="feedback" id="timedFeedback" role="status"></div>
+
+          <div class="kbd" id="timedKeypad" aria-label="计时数字键盘"></div>
+
+          <div class="row space">
+            <button class="ghost" id="startTimedBtn">开始 60 秒</button>
+            <button class="ghost" id="stopTimedBtn">结束本轮</button>
+          </div>
+        </div>
+
+        <div class="panel hidden" id="panelWrong" role="tabpanel" aria-labelledby="tabWrong">
+          <div class="row space">
+            <div class="pill" id="wrongSummary">错题 0</div>
+            <div class="row">
+              <button class="ghost" id="practiceWrongBtn">练错题</button>
+              <button class="danger" id="clearWrongBtn">清空</button>
+            </div>
+          </div>
+          <div class="wrong-list" id="wrongList" aria-label="错题列表"></div>
+        </div>
+      </section>
+
+      <section class="card" id="tipsCard">
+        <div class="tips-title">小技巧</div>
+        <ul class="tips">
+          <li>先把 <b>2~9</b> 的口诀练熟，再挑战更大范围。</li>
+          <li>错题会自动加入错题本，优先再练，记得更牢。</li>
+          <li>计时模式建议每天 1~2 轮，专注速度与准确率。</li>
+        </ul>
+      </section>
+    </main>
+
+    <dialog class="modal" id="settingsModal" aria-label="设置">
+      <form method="dialog" class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">设置</div>
+            <div class="modal-sub">按你的节奏练习</div>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="关闭设置">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="field">
+            <label>范围（乘数/被乘数）</label>
+            <div class="row">
+              <select id="minFactor">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+              </select>
+              <span class="muted">到</span>
+              <select id="maxFactor">
+                <option value="9" selected>9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="15">15</option>
+                <option value="19">19</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>出题策略</label>
+            <div class="radio">
+              <label><input type="radio" name="policy" value="adaptive" checked /> 错题优先（推荐）</label>
+              <label><input type="radio" name="policy" value="uniform" /> 均匀随机</label>
+              <label><input type="radio" name="policy" value="table" /> 只练指定口诀</label>
+            </div>
+          </div>
+
+          <div class="field" id="tableField">
+            <label>指定口诀（例如只练 7 的乘法）</label>
+            <select id="fixedTable">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7" selected>7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>计时模式时长</label>
+            <div class="row">
+              <select id="timedSeconds">
+                <option value="30">30 秒</option>
+                <option value="45">45 秒</option>
+                <option value="60" selected>60 秒</option>
+                <option value="90">90 秒</option>
+              </select>
+              <span class="muted">（默认 60 秒）</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>其它</label>
+            <label class="check"><input id="commutative" type="checkbox" checked /> 允许交换（7×8 与 8×7 都可能出现）</label>
+            <label class="check"><input id="sound" type="checkbox" /> 音效（轻量）</label>
+            <label class="check"><input id="haptic" type="checkbox" checked /> 触感反馈（若设备支持）</label>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button class="ghost" id="resetStatsBtn" value="cancel">重置统计</button>
+          <button class="primary" id="saveSettingsBtn" value="default">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="safe-bottom"></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

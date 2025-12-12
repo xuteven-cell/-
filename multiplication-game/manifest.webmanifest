@@ -1,0 +1,11 @@
+{
+  "name": "乘法口诀记忆小游戏",
+  "short_name": "乘法口诀",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "./assets/icon.svg", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
